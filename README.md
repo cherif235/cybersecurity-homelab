@@ -1,64 +1,63 @@
-# Cybersecurity Home Lab
+# CYBERLAB — Laboratoire cybersécurité
 
-**VirtualBox · Kali Linux · Debian 12 · Python · Wazuh 4.14.10 · Linux · Detection Engineering**
+**Kali Linux · Debian 12 · Python · VirtualBox · Wazuh 4.14.10**
 
-J’ai construit un laboratoire virtualisé pour étudier une intrusion de bout en bout : reconnaissance d’un service HTTP, exploitation d’une injection de commandes, observation de ses effets, confinement, correction du code et détection d’une nouvelle tentative avec Wazuh.
+J’ai conçu un laboratoire isolé pour reproduire une injection de commandes HTTP, en examiner l’impact sur Linux, puis vérifier sa détection et sa correction. Le scénario documenté a été réalisé le **4 décembre 2026** sur les machines virtuelles du réseau `CYBERLAB`.
 
-Ce dépôt rassemble le code exécuté, les paramètres utiles du laboratoire, les résultats obtenus et les captures associées.
+## Résultats obtenus
 
-## Architecture
-
-J’ai isolé les machines de test dans le réseau interne VirtualBox `CYBERLAB` (`192.168.77.0/24`). J’ai conservé une seconde interface NAT sur le serveur Wazuh et utilisé une redirection SSH vers l’hôte Ubuntu pour son administration.
-
-```mermaid
-flowchart LR
-    subgraph LAB["CYBERLAB · réseau interne VirtualBox · 192.168.77.0/24"]
-        K["Kali Linux<br/>192.168.77.10<br/>Tests HTTP / Nmap / curl"]
-        D["Debian 12<br/>192.168.77.20<br/>Python HTTP :8080 + Wazuh Agent"]
-        W["Wazuh Server<br/>192.168.77.30 · interface interne<br/>Manager / Indexer / Dashboard"]
-        K -->|"HTTP :8080 — tests contrôlés"| D
-        D -->|"Événements agent — FIM + JSON"| W
-    end
-    U["Hôte Ubuntu<br/>VirtualBox et administration"] -.->|"SSH 127.0.0.1:2222 → NAT Wazuh"| W
-```
-
-J’ai documenté les interfaces, les rôles et les flux dans [l’architecture détaillée](docs/infrastructure/architecture.md). Windows 10 et Windows Server 2022 font partie de mes VM disponibles, mais pas de cette étude de cas.
-
-## Étude de cas : injection de commandes et détection
-
-| Phase | Test réalisé | Résultat observé |
+| Étape | Observation | Preuve |
 |---|---|---|
-| Reconnaissance | Nmap et curl sur Debian | HTTP accessible sur `8080/tcp` |
-| Exploitation | Injection du paramètre `host` dans une application Python vulnérable | Exécution sous `nobody` ; création d’un fichier témoin |
-| Détection d’impact | Surveillance FIM de `/opt/cyberlab` | Alerte Wazuh **554**, niveau **5** |
-| Confinement | Arrêt du service HTTP | Connexion au port 8080 refusée depuis Kali |
-| Correction | Suppression de `shell=True` et validation de `host` | Requête légitime **200**, injection `localhost;id` rejetée **400** |
-| Détection applicative | Journal JSON et règle Wazuh **100101** | Alerte de niveau **10** visible dans Threat Hunting |
+| Exploitation (CWE-78) | Exécution d’une commande via le paramètre HTTP `host`, sous le compte `nobody` | [Requête depuis Kali](docs/scenarios/attack-detection-response.md#2-exploitation-contrôlée) |
+| Surveillance de fichiers | Création du fichier témoin détectée par Wazuh, **règle 554**, niveau **5** | [Événement FIM](docs/scenarios/attack-detection-response.md#3-détection-fim) |
+| Confinement | Arrêt manuel du service ; connexion au port `8080` refusée depuis Kali | [Vérification](docs/scenarios/attack-detection-response.md#4-confinement-manuel) |
+| Correction applicative | Résolution normale : **HTTP 200** ; tentative `localhost;id` : **HTTP 400** | [Tests comparatifs](docs/scenarios/attack-detection-response.md#5-correction-et-test-de-non-régression) |
+| Détection d’une tentative rejetée | Alerte Wazuh personnalisée **100101**, niveau **10**, avec IP source et valeur du paramètre | [Détails de l’alerte](docs/scenarios/attack-detection-response.md#6-détection-de-la-tentative-rejetée) |
 
-J’ai conservé les deux versions de l’application afin de comparer le comportement vulnérable et le comportement corrigé. J’ai également sauvegardé ma règle locale Wazuh et les captures correspondant à chaque résultat.
+**[Lire l’étude de cas complète, avec les captures et l’analyse](docs/scenarios/attack-detection-response.md)**
 
-**[Consulter l’étude de cas et ses preuves](docs/scenarios/attack-detection-response.md)**
+## Infrastructure utilisée
 
-## Contenu du dépôt
+| Machine | Adresse sur `CYBERLAB` | Fonction |
+|---|---|---|
+| Kali Linux | `192.168.77.10` | Reconnaissance et requêtes de test |
+| Debian 12 | `192.168.77.20` | Service Python HTTP sur `8080/tcp`, agent Wazuh |
+| Wazuh Server | `192.168.77.30` | Manager, indexation et visualisation des événements |
 
-| Emplacement | Contenu |
+J’ai isolé le trafic de test dans un réseau interne VirtualBox (`192.168.77.0/24`). Le serveur Wazuh dispose également d’une interface NAT et d’une redirection SSH depuis mon hôte Ubuntu ; ces accès d’administration sont distincts du flux d’attaque.
+
+**[Voir la topologie réseau, les interfaces et les flux](docs/infrastructure/architecture.md)**
+
+## Chaîne de détection
+
+`Kali → requête HTTP → Debian → agent Wazuh (FIM / JSON) → Manager → alerte dans le Dashboard`
+
+La première alerte (**554**) correspond à une **conséquence** de l’exploitation : la création d’un fichier. La seconde (**100101**) provient du **journal applicatif** d’une requête rejetée après correction. J’ai validé les deux dans Wazuh et conservé les captures correspondantes dans le rapport.
+
+![Détails de l'alerte Wazuh 100101](evidence/selected/09-custom-rule-details.png)
+
+*Événement de détection applicative — agent `debian12`, IP source `192.168.77.10`, règle `100101`, niveau `10`.*
+
+## Organisation du dépôt
+
+| Chemin | Contenu |
 |---|---|
-| [`docs/scenarios/`](docs/scenarios/) | Méthode d’essai, observations et remédiation |
-| [`docs/infrastructure/`](docs/infrastructure/) | Topologie et décisions d’architecture |
-| [`scripts/python/`](scripts/python/) | Applications vulnérable et corrigée réellement testées |
-| [`config/wazuh/`](config/wazuh/) | Règle locale de détection |
-| [`evidence/selected/`](evidence/selected/) | Captures sélectionnées et contextualisées |
+| [`docs/scenarios/attack-detection-response.md`](docs/scenarios/attack-detection-response.md) | Méthodologie, résultats, analyse, remédiation et preuves |
+| [`docs/infrastructure/architecture.md`](docs/infrastructure/architecture.md) | Interfaces réseau, topologie et flux |
+| [`scripts/python/`](scripts/python/) | Versions vulnérable et corrigée de l’application |
+| [`config/wazuh/local_rules.xml`](config/wazuh/local_rules.xml) | Règle de détection locale `100101` |
+| [`evidence/selected/`](evidence/selected/) | Six captures contextualisées dans le rapport |
 
-## Points techniques retenus
+## Enseignements techniques
 
-J’ai confirmé qu’exécuter un service sous `nobody` réduit l’impact d’une compromission, sans empêcher une injection de commandes. J’ai distingué la détection d’un **effet** (création de fichier surveillé) de la détection d’un **événement applicatif** (requête rejetée et journalisée).
+La séparation des arguments dans `subprocess.run(..., shell=False)` supprime l’interprétation du paramètre par le shell. J’ai complété cette correction par une validation de `host` et contrôlé le maintien du service sur une requête légitime.
 
-J’ai utilisé une règle locale qui se déclenche sur la valeur JSON `command_injection_attempt`. Dans cette version, mon application produit cet événement pour toute valeur `host` rejetée : la qualification est donc plus large qu’une signature spécifique d’injection. J’ai pris cette caractéristique en compte dans l’analyse des faux positifs.
+J’ai aussi différencié **confinement manuel** et **remédiation** : arrêter le service interrompt temporairement l’exploitation, tandis que le correctif élimine la cause de la vulnérabilité testée. Je n’ai pas mis en place d’Active Response automatique dans ce scénario.
 
-J’ai arrêté manuellement le service pour le confinement ; je n’ai pas mis en œuvre d’Active Response automatique dans ce scénario. La remédiation est portée par le code Python corrigé, et non par l’arrêt du service.
+**Limite de détection :** l’application journalise sous `command_injection_attempt` toute valeur `host` invalide. La règle `100101` détecte donc actuellement les rejets applicatifs, qui incluent la tentative testée, mais peuvent aussi inclure des entrées invalides non malveillantes. Cette limite doit être prise en compte lors de l’interprétation des alertes.
 
-## Cadre des tests
+## Périmètre
 
-J’ai exécuté ces essais uniquement sur des VM que j’administre, au sein du laboratoire `CYBERLAB`. Je ne publie ni clé privée, ni mot de passe, ni jeton, ni disque de VM, ni archives complètes de journaux.
+J’ai réalisé les essais sur mes propres machines virtuelles. Windows 10 et Windows Server 2022 figurent parmi les VM disponibles dans mon environnement, mais **ne font pas partie de cette étude de cas**. Aucun mot de passe, clé privée, disque de VM ou journal brut complet n’est inclus dans le dépôt.
 
-**Auteur :** [cherif235](https://github.com/cherif235) · Master cybersécurité
+— [Mon profil GitHub](https://github.com/cherif235)

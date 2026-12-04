@@ -20,7 +20,9 @@ J’ai constaté que le paramètre `host`, fourni par le client HTTP, était con
 
 J’ai envoyé `host=localhost;id` depuis Kali et obtenu l’identité du processus : `uid=65534(nobody)`. J’ai ensuite fait créer le fichier témoin `/opt/cyberlab/attack-test/intrusion-proof.txt`, dont le propriétaire était `nobody:nogroup`.
 
-![Exploitation depuis Kali](../../evidence/selected/02-rce-kali.png)
+![Exploitation depuis Kali : commande exécutée sous nobody](../../evidence/selected/02-rce-kali.png)
+
+*Requête HTTP et création du fichier témoin — Kali Linux.*
 
 J’ai exécuté le service web sous `nobody` et restreint l’écriture au répertoire de test. Je n’ai pas obtenu de privilèges `root` lors de cette exploitation.
 
@@ -28,7 +30,9 @@ J’ai exécuté le service web sous `nobody` et restreint l’écriture au rép
 
 J’ai configuré la surveillance en temps réel du répertoire `/opt/cyberlab` dans l’agent Wazuh sur Debian. J’ai identifié dans Wazuh une alerte **554**, niveau **5**, correspondant à la création du fichier témoin.
 
-![Événement FIM](../../evidence/selected/03-fim-details.png)
+![Détails de l’alerte FIM sur Debian](../../evidence/selected/03-fim-details.png)
+
+*Wazuh : fichier ajouté, règle 554, niveau 5.*
 
 J’ai ainsi relié une action déclenchée depuis Kali à une modification de fichier observée sur Debian. L’alerte FIM indique la création du fichier ; elle ne décrit pas, à elle seule, la requête HTTP à l’origine de cette modification.
 
@@ -36,7 +40,9 @@ J’ai ainsi relié une action déclenchée depuis Kali à une modification de f
 
 J’ai arrêté le processus HTTP vulnérable sur Debian, puis vérifié depuis Kali que le port `8080` ne répondait plus (`curl: (7) Failed to connect`).
 
-![Vérification du confinement](../../evidence/selected/04-containment.png)
+![Vérification du confinement depuis Kali](../../evidence/selected/04-containment.png)
+
+*Connexion au port 8080 refusée après l’arrêt du service.*
 
 J’ai utilisé cette interruption comme mesure de confinement dans mon laboratoire. L’arrêt empêchait temporairement les requêtes, sans corriger la cause logicielle de l’injection.
 
@@ -50,7 +56,9 @@ subprocess.run(["getent", "hosts", host], shell=False, capture_output=True, time
 
 J’ai contrôlé deux comportements depuis Kali : une requête légitime pour `localhost` renvoyait **HTTP 200** ; la requête contenant `localhost;id` renvoyait **HTTP 400** avec `Invalid host parameter`. La commande injectée n’a pas été exécutée.
 
-![Tests de validation](../../evidence/selected/05-remediation.png)
+![Tests de non-régression sur Kali](../../evidence/selected/05-remediation.png)
+
+*Comparaison : fonctionnement légitime HTTP 200 et injection rejetée HTTP 400.*
 
 ## 6. Détection de la tentative rejetée
 
@@ -70,8 +78,12 @@ J’ai validé cette règle avec `wazuh-logtest`, puis avec une requête réelle
 | `rule.id` | `100101` |
 | `rule.level` | `10` |
 
-![Alerte de détection applicative](../../evidence/selected/08-custom-rule-alert.png)
-![Détails de l’alerte](../../evidence/selected/09-custom-rule-details.png)
+![Alerte applicative visible dans Threat Hunting](../../evidence/selected/08-custom-rule-alert.png)
+
+*Threat Hunting : alerte 100101, niveau 10.*
+![Détails de la règle 100101 et des données de la requête](../../evidence/selected/09-custom-rule-details.png)
+
+*Détail : adresse source, paramètre `host`, valeur `localhost;id` et statut `blocked`.*
 
 ## 7. Analyse technique
 
