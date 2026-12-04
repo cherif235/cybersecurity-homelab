@@ -1,6 +1,6 @@
-# CYBERLAB — Laboratoire cybersécurité
+# CYBERLAB - Laboratoire cybersécurité
 
-**Kali Linux · Debian 12 · Python · VirtualBox · Wazuh 4.14.10**
+**Kali Linux - Debian 12 - Python - VirtualBox - Wazuh 4.14.10**
 
 J’ai conçu un laboratoire isolé pour reproduire une injection de commandes HTTP, en examiner l’impact sur Linux, puis vérifier sa détection et sa correction. Le scénario documenté a été réalisé le **4 décembre 2026** sur les machines virtuelles du réseau `CYBERLAB`.
 
