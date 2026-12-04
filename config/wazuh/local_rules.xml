@@ -1,7 +1,8 @@
 <group name="cyberlab,web_security,">
-
   <rule id="100101" level="10">
     <decoded_as>json</decoded_as>
     <field name="event">command_injection_attempt</field>
     <description>CYBERLAB - HTTP command injection attempt detected</description>
     <group>attack,web,command_injection,</group>
+  </rule>
+</group>
