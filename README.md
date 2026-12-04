@@ -36,7 +36,7 @@ La première alerte (**554**) correspond à une **conséquence** de l’exploita
 
 ![Détails de l'alerte Wazuh 100101](evidence/selected/09-custom-rule-details.png)
 
-*Événement de détection applicative — agent `debian12`, IP source `192.168.77.10`, règle `100101`, niveau `10`.*
+*Événement de détection applicative - agent `debian12`, IP source `192.168.77.10`, règle `100101`, niveau `10`.*
 
 ## Organisation du dépôt
 
