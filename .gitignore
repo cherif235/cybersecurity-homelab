@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets et identifiants
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.p12
+*.pfx
+
+# Journaux et données sensibles
+*.log
+*.log.*
+archives.json
+alerts.json
+*.pcap
+*.pcapng
+
+# Machines virtuelles
+*.vdi
+*.vmdk
+*.vbox
+*.ova
+*.ovf
+*.vhd
+*.qcow2
+
+# Sauvegardes et fichiers temporaires
+*.backup
+*.bak
+*.swp
+*~
+.DS_Store
+
+# Éditeurs
+.vscode/
+.idea/
+/evidence/screenshots/
