@@ -4,10 +4,10 @@ J’ai utilisé VirtualBox sur Ubuntu comme plateforme de virtualisation et d’
 
 | Système | Interface / adresse connue | Rôle |
 |---|---|---|
-| Kali Linux 2025.3 | `eth0` — `192.168.77.10/24` | Envoi des requêtes HTTP de test |
+| Kali Linux 2025.3 | `eth0` - `192.168.77.10/24` | Envoi des requêtes HTTP de test |
 | Debian 12 | `192.168.77.20/24` | Application Python `8080/tcp`, agent Wazuh |
-| Wazuh Server (Ubuntu 24.04) | `enp0s8` — `192.168.77.30/24` | Collecte, analyse, stockage et visualisation |
-| Wazuh Server | `enp0s3` — `10.0.2.15/24` | Interface NAT VirtualBox |
+| Wazuh Server (Ubuntu 24.04) | `enp0s8` - `192.168.77.30/24` | Collecte, analyse, stockage et visualisation |
+| Wazuh Server | `enp0s3` - `10.0.2.15/24` | Interface NAT VirtualBox |
 | Ubuntu hôte | Redirection locale `127.0.0.1:2222` | Administration SSH du serveur Wazuh |
 
 ## Topologie technique
