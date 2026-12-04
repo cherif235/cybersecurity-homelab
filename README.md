@@ -58,6 +58,5 @@ J’ai aussi différencié **confinement manuel** et **remédiation** : arrêter
 
 ## Périmètre
 
-J’ai réalisé les essais sur mes propres machines virtuelles. Windows 10 et Windows Server 2022 figurent parmi les VM disponibles dans mon environnement, mais **ne font pas partie de cette étude de cas**. Aucun mot de passe, clé privée, disque de VM ou journal brut complet n’est inclus dans le dépôt.
-
+J’ai réalisé les essais sur mes propres machines virtuelles. Windows 10 et Windows Server 2022 figurent parmi les VM disponibles dans mon environnement, mais **ne font pas partie de cette étude de cas**.
  [Mon profil GitHub](https://github.com/cherif235)
