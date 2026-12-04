@@ -60,4 +60,4 @@ J’ai aussi différencié **confinement manuel** et **remédiation** : arrêter
 
 J’ai réalisé les essais sur mes propres machines virtuelles. Windows 10 et Windows Server 2022 figurent parmi les VM disponibles dans mon environnement, mais **ne font pas partie de cette étude de cas**. Aucun mot de passe, clé privée, disque de VM ou journal brut complet n’est inclus dans le dépôt.
 
-— [Mon profil GitHub](https://github.com/cherif235)
+ [Mon profil GitHub](https://github.com/cherif235)
